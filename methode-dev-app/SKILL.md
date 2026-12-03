@@ -52,6 +52,12 @@ Relire toutes les specs, se les critiquer soi-même : incohérences corrigées, 
 
 - Branche `vibe/<slug>-9cb977`, commits en français préfixés (`feat:`, `docs:`, `fix:`), PR **draft**
 - **Ne coder que ce qui est écrit dans la spec**
+- **Pré-merge virtuel (npm) — OBLIGATOIRE avant tout merge d'une nouvelle version** (leçon réelle Gimaweb v1.6.0 → hotfix v1.6.1 : un boot cassé sur base existante n'est vu par AUCUN test à base neuve) :
+  1. `npm pack` la tête de la branche → tarball `gimaweb-x.y.z.tgz` (ou `<nom>-x.y.z.tgz`)
+  2. Monter cette version **en virtuel**, isolée : `mkdir /tmp/premerge-<version> && cd /tmp/premerge-<version> && npm install <chemin>/<paquet>-x.y.z.tgz`
+  3. Lancer le serveur packagé contre une **copie de la base de production réelle** (ou l'export le plus ancien disponible — jamais la base de prod elle-même) : `DB_PATH=/tmp/premerge-<version>/copie-prod.db ADMIN_HASH_SHA256=… PORT=33xxx node node_modules/<paquet>/server/serveur.js` → vérifier le boot, les migrations au démarrage, `GET /api/sante` (version = x.y.z), et un smoke des routes du domaine touché
+  4. Rejouer la régression du dépôt (`npm test` / lint) sur la branche
+  5. Merge UNIQUEMENT si tout est vert ; sinon hotfix sur la branche avant merge. **Jamais de merge si le boot plante sur une base existante.**
 
 ### Phase 6 — Code par phases (M0…Mn)
 
